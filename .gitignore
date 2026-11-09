@@ -1,0 +1,27 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+*.cache
+.ipynb_checkpoints/
+
+# Training outputs and model weights
+/runs/
+*.pt
+
+# Dataset images/labels and frame-derived review metadata stay local.
+/data/
+!/data/
+/data/*
+!/data/invincible_908/
+/data/invincible_908/*
+!/data/invincible_908/data.yaml
+
+# Local exports and learning-only scratch material
+/cvat_export/
+/Invincible Char/
+/notebooks/
+/start.py
+/src/app.py
+/src/numpy_basics.py
+/src/opencv_basics.py

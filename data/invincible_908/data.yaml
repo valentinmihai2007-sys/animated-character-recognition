@@ -1,0 +1,8 @@
+path: data/invincible_908
+train: train/images
+val: val/images
+test: test/images
+names:
+  0: Invincible
+  1: Atom Eve
+  2: Omni-Man

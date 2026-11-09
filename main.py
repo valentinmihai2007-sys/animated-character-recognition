@@ -1,7 +1,7 @@
-import numpy as np
+"""Project entry point. Run training with ``python main.py``."""
 
-numbers = np.array([1, 2, 3, 4, 5])
+from src.train import main
 
-print(numbers)
-print(numbers * 2)
-print(numbers.mean())
+
+if __name__ == "__main__":
+    main()
