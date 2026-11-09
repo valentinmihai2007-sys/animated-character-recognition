@@ -30,7 +30,7 @@ def main():
         patience=5,
         workers=0,
         cache=False,
-        name="invincible_908_pilot",
+        name="invincible_908_corrected_v1",
         exist_ok=True,
     )
 
