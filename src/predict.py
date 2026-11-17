@@ -12,7 +12,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Detect Invincible characters in images or videos.")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Image, folder, or video to process")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS, help="YOLO checkpoint")
-    parser.add_argument("--conf", type=float, default=0.25, help="Minimum detection confidence")
+    parser.add_argument(
+        "--conf",
+        type=float,
+        default=0.55,
+        help="Minimum detection confidence (higher values reduce weak detections)",
+    )
     args = parser.parse_args()
 
     source = args.source if args.source.is_absolute() else PROJECT_ROOT / args.source
