@@ -15,7 +15,7 @@ def main() -> None:
     parser.add_argument(
         "--conf",
         type=float,
-        default=0.55,
+        default=0.50,
         help="Minimum detection confidence (higher values reduce weak detections)",
     )
     args = parser.parse_args()
