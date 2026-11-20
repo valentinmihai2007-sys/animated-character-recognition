@@ -8,6 +8,35 @@ __pycache__/
 # Training outputs and model weights
 /runs/
 *.pt
+*.onnx
+*.engine
+*.torchscript
+*.safetensors
+
+# Show media, extracted frames, and annotation archives must stay local.
+# This project currently has no source image/video assets that need tracking.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.mp4
+*.m4v
+*.mov
+*.avi
+*.mkv
+*.webm
+*.zip
+
+# Common local data and generated-output folders
+/datasets/
+/videos/
+/media/
+/outputs/
+/weights/
 
 # Dataset images/labels and frame-derived review metadata stay local.
 /data/
