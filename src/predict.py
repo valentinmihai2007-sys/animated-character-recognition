@@ -4,7 +4,7 @@ from pathlib import Path
 from ultralytics import YOLO
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "invincible_908_pilot" / "weights" / "best.pt"
+DEFAULT_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "invincible_908_corrected_v1" / "weights" / "best.pt"
 DEFAULT_SOURCE = PROJECT_ROOT / "data" / "invincible_908" / "test" / "images"
 
 
