@@ -49,6 +49,32 @@ new run name and pass its path explicitly:
 python main.py --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_hardnegatives_v2
 ```
 
+To select the separate dataset in `data/invincible`, pass its YAML too:
+
+```powershell
+python main.py --data data\invincible\data.yaml --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_finetune_v1
+```
+
+That dataset currently has 30 training images and 7 images each for validation
+and test. Treat its metrics as preliminary. If these images are meant to add
+hard negatives, make sure the training split contains side-character examples
+with no target boxes, and mix the new reviewed frames with the original
+positive training examples before training. Keep evaluation videos separate
+from training.
+
+For an annotation-only CVAT image ZIP paired with clean frames, use
+`src/import_cvat_subset.py`. It previews the match first and imports only images
+listed in the XML when run with `--apply`; frames absent from the XML are
+excluded. Example:
+
+```powershell
+python src/import_cvat_subset.py "path\to\annotations.zip" "path\to\clean-frames" --dataset data\invincible_908 --split train --subdir cvat_task_subset
+```
+
+Review the preview counts and annotations before adding `--apply`. Use
+`--skip-empty` when empty XML records may contain intentionally unannotated
+targets; those frames will be omitted instead of written as background-only.
+
 Increase epochs and image size only after reviewing labels, preferably on a
 CUDA-capable GPU. `best.pt` starts a new fine-tuning run; it does not resume an
 interrupted run's optimizer and epoch state.
