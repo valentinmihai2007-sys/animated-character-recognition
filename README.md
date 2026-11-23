@@ -40,10 +40,35 @@ python main.py
 Place the pretrained `yolo11n.pt` file in the project root first; model weights
 are intentionally not committed.
 
-This runs a 10-epoch pilot at 416 px for CPU compatibility. It uses `yolo11n.pt`
-and writes output to `runs/detect/invincible_908_pilot`; the best weights are at
-`runs/detect/invincible_908_pilot/weights/best.pt`. Increase epochs and image
-size for a final training run after reviewing labels, preferably on a CUDA GPU.
+By default, this starts from `yolo11n.pt`, runs a short 10-epoch experiment at
+416 px, and writes to a new folder under `runs/detect`. Run names cannot silently
+reuse an existing folder. To fine-tune from the corrected checkpoint, choose a
+new run name and pass its path explicitly:
+
+```powershell
+python main.py --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_hardnegatives_v2
+```
+
+Increase epochs and image size only after reviewing labels, preferably on a
+CUDA-capable GPU. `best.pt` starts a new fine-tuning run; it does not resume an
+interrupted run's optimizer and epoch state.
+
+## Hard-negative review
+
+Sample a new, held-out video into clean frames for CVAT plus a separate preview
+and CSV of model detections:
+
+```powershell
+python src/review_video.py --source "C:\path\to\held-out-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt
+```
+
+The default samples every 0.5 seconds and saves files under
+`runs/review/<video-name>_review`. Import the clean `frames` folder into CVAT;
+use the `predictions` images and `review_queue.csv` to spot likely false
+detections. Annotate every visible target character, leave side characters
+unlabelled, and use an empty label only when none of the three targets appears.
+Keep all frames from a video together in one split; do not train on a video you
+will use to measure final performance.
 
 ## Predict
 
