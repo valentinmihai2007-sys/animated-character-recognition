@@ -1,50 +1,53 @@
+"""Report image/label pairing and class counts for each dataset split."""
+
+import argparse
+from collections import Counter
 from pathlib import Path
 
-
-CLASS_NAMES = {
-    0: "Invincible",
-    1: "Atom Eve",
-    2: "Omni-Man",
-}
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
+CLASS_NAMES = {0: "Invincible", 1: "Atom Eve", 2: "Omni-Man"}
 
 
-for split in ["train", "val", "test"]:
-    images_dir = Path(f"data/invincible/{split}/images")
-    labels_dir = Path(f"data/invincible/{split}/labels")
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=Path("data/invincible_908"))
+    args = parser.parse_args()
 
-    images = {
-        image.stem
-        for image in images_dir.iterdir()
-        if image.is_file()
-    }
+    for split in ("train", "val", "test"):
+        image_root = args.dataset / split / "images"
+        label_root = args.dataset / split / "labels"
+        if not image_root.is_dir() or not label_root.is_dir():
+            print(f"{split}: missing images or labels directory under {args.dataset}")
+            continue
 
-    labels = {
-        label.stem
-        for label in labels_dir.glob("*.txt")
-    }
-
-    print(f"\n--- {split.upper()} ---")
-    print(f"Images: {len(images)}")
-    print(f"Labels: {len(labels)}")
-
-    missing_labels = images - labels
-    missing_images = labels - images
-
-    print(f"Images without labels: {len(missing_labels)}")
-    print(f"Labels without images: {len(missing_images)}")
-
-    class_counts = {0: 0, 1: 0, 2: 0}
-
-    for label_file in labels_dir.glob("*.txt"):
-        with label_file.open("r", encoding="utf-8") as file:
-            for line in file:
-                line = line.strip()
-
-                if not line:
+        images = {p.relative_to(image_root).with_suffix("") for p in image_root.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES}
+        labels = {p.relative_to(label_root).with_suffix("") for p in label_root.rglob("*.txt")}
+        counts = Counter()
+        malformed = []
+        for label_file in label_root.rglob("*.txt"):
+            for line_no, line in enumerate(label_file.read_text(encoding="utf-8").splitlines(), 1):
+                parts = line.split()
+                if not parts:
                     continue
+                try:
+                    class_id = int(parts[0])
+                    values = [float(v) for v in parts[1:]]
+                    if class_id not in CLASS_NAMES or len(values) != 4 or any(not 0 <= v <= 1 for v in values) or values[2] <= 0 or values[3] <= 0:
+                        raise ValueError
+                except ValueError:
+                    malformed.append(f"{label_file}:{line_no}")
+                    continue
+                counts[class_id] += 1
 
-                class_id = int(line.split()[0])
-                class_counts[class_id] += 1
+        print(f"\n--- {split.upper()} ---")
+        print(f"Images: {len(images)} | labels: {len(labels)} | empty label files: {sum(1 for p in label_root.rglob('*.txt') if not p.read_text(encoding='utf-8').strip())}")
+        print(f"Images without label files: {len(images - labels)} | labels without images: {len(labels - images)}")
+        for class_id, name in CLASS_NAMES.items():
+            print(f"{name}: {counts[class_id]} instances")
+        print(f"Malformed/invalid rows: {len(malformed)}")
+        for item in malformed[:10]:
+            print(f"  {item}")
 
-    for class_id, name in CLASS_NAMES.items():
-        print(f"{name}: {class_counts[class_id]}")
+
+if __name__ == "__main__":
+    main()

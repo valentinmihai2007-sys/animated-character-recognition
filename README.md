@@ -1,15 +1,67 @@
 # Invincible character detection
 
-YOLO object detection project for Invincible, Atom Eve, and Omni-Man. The model's
-class IDs are defined in `data/invincible_908/data.yaml`:
+A Python object detection project built with Ultralytics YOLO. It detects three
+characters from *Invincible*: Invincible, Atom Eve, and Omni-Man.
 
-| ID | Character |
+| Class ID | Character |
 | --- | --- |
 | 0 | Invincible |
 | 1 | Atom Eve |
 | 2 | Omni-Man |
 
+## Project structure
+
+- `main.py` starts training; the main training and prediction logic lives in
+  `src/train.py` and `src/predict.py`.
+- `src/review_video.py` samples video frames and creates prediction previews for
+  hard-negative review.
+- `src/import_cvat_annotations.py`, `src/import_cvat_subset.py`, and
+  `src/import_cvat_video.py` convert CVAT exports into YOLO labels and dataset
+  files.
+- `src/check_images.py`, `src/check_splits.py`, `src/dataset_check.py`,
+  `src/inspect_dataset.py`, `src/validate_labels.py`, and
+  `src/visualise_labels.py` help inspect and validate the dataset.
+- `src/create_split.py` contains the fixed image IDs used for the original
+  train/validation/test split. It is a one-time historical utility, not a
+  general splitter for the current dataset. `src/overfit_test.py` and
+  `src/yolo_test.py` are optional experiments outside the normal workflow.
+- `data/invincible_908/data.yaml` defines the dataset layout. The images,
+  labels, model weights, and training outputs are local and excluded from Git.
+
+## Recommended model and current status
+
+The preferred model is the locally saved checkpoint at
+`runs/detect/invincible_908_corrected_v1/weights/best.pt`. It gave the best
+practical results in the project’s video experiments. Model weights, datasets,
+and generated runs are excluded from Git, so this checkpoint is not included in
+a fresh clone. Keep a local copy of the checkpoint if you want to use it.
+
+The project is a learning prototype, not a production detector. It can still
+misidentify side characters that look similar to the target characters. Raising
+the confidence threshold can reduce weak detections, but may also miss valid
+characters.
+
+## Evaluation snapshot
+
+The preferred checkpoint was evaluated on the project test split (60 images, 20
+per class). Results from that run:
+
+| Class | Precision | Recall | mAP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: |
+| Invincible | 0.948 | 0.917 | 0.978 | 0.866 |
+| Atom Eve | 0.963 | 0.900 | 0.980 | 0.865 |
+| Omni-Man | 0.844 | 0.900 | 0.835 | 0.577 |
+| Overall | 0.918 | 0.906 | 0.931 | 0.769 |
+
+These are object-detection metrics, not a general accuracy percentage. The test
+set is small and was used to compare project experiments, so treat the numbers
+as an exploratory snapshot rather than an independent benchmark or a guarantee
+of video performance.
+
 ## Setup
+
+From the project root, create and activate a virtual environment, then install
+dependencies:
 
 ```powershell
 py -m venv .venv
@@ -18,16 +70,18 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Dataset
+## Dataset and model files
 
-The local `data/invincible_908` folder should contain train, validation, and
-test splits, each with matching `images` and `labels` folders. The images and
-labels are intentionally excluded from Git because the dataset is large and
-contains frames from a copyrighted show. Copy your authorized dataset into this
-layout before training. Only the small `data.yaml` config is included in the
-repository. The local `review_queue.csv` is ignored by Git because it contains
-frame-derived proposal metadata. The generated labels are drafts; review
-flagged rows before treating the model or its metrics as reliable.
+Training expects a local `data/invincible_908` folder containing `train`, `val`,
+and `test` splits with corresponding `images` and `labels` folders. Dataset
+images and labels are excluded from Git. The repository includes only the small
+`data/invincible_908/data.yaml` configuration; supply the dataset locally before
+training or evaluation.
+
+Model weights (`*.pt`) and generated training runs are also excluded. For a
+fresh training run, place the pretrained `yolo11n.pt` file in the project root.
+To fine-tune from the preferred model, you need the local
+`invincible_908_corrected_v1/weights/best.pt` checkpoint.
 
 ## Train
 
@@ -37,72 +91,128 @@ From the project root, run:
 python main.py
 ```
 
-Place the pretrained `yolo11n.pt` file in the project root first; model weights
-are intentionally not committed.
-
-By default, this starts from `yolo11n.pt`, runs a short 10-epoch experiment at
-416 px, and writes to a new folder under `runs/detect`. Run names cannot silently
-reuse an existing folder. To fine-tune from the corrected checkpoint, choose a
-new run name and pass its path explicitly:
+By default, this starts a new 10-epoch experiment from `yolo11n.pt` at 416 px
+and writes to a new folder under `runs/detect`. It does not automatically start
+from a previous training run. To fine-tune from the preferred checkpoint, give
+its path and a new run name explicitly:
 
 ```powershell
-python main.py --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_hardnegatives_v2
+python main.py --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_finetune_v1
 ```
 
-To select the separate dataset in `data/invincible`, pass its YAML too:
+`best.pt` starts a new fine-tuning run; it does not resume an interrupted run's
+optimizer and epoch state. Run names cannot silently reuse an existing output
+folder.
 
-```powershell
-python main.py --data data\invincible\data.yaml --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_finetune_v1
-```
+### Earlier hard-negative experiment
 
-That dataset currently has 30 training images and 7 images each for validation
-and test. Treat its metrics as preliminary. If these images are meant to add
-hard negatives, make sure the training split contains side-character examples
-with no target boxes, and mix the new reviewed frames with the original
-positive training examples before training. Keep evaluation videos separate
-from training.
+An earlier separate hard-negative dataset was recorded as having 30 training
+images and 7 images each for validation and test. Its results were preliminary,
+and later experiments from that line were not preferred over `corrected_v1`.
+This history is included to show the experiments tried; it does not claim that
+every hard-negative run improved the detector.
 
-For an annotation-only CVAT image ZIP paired with clean frames, use
-`src/import_cvat_subset.py`. It previews the match first and imports only images
-listed in the XML when run with `--apply`; frames absent from the XML are
-excluded. Example:
+### Fine-tuning with hard negatives
 
-```powershell
-python src/import_cvat_subset.py "path\to\annotations.zip" "path\to\clean-frames" --dataset data\invincible_908 --split train --subdir cvat_task_subset
-```
+Use hard negatives to teach the detector that lookalike side characters are not
+targets. Keep their frames in the training split, and mix them with positive
+training images containing Invincible, Atom Eve, and Omni-Man. Do not train on a
+video that you plan to use for final evaluation.
 
-Review the preview counts and annotations before adding `--apply`. Use
-`--skip-empty` when empty XML records may contain intentionally unannotated
-targets; those frames will be omitted instead of written as background-only.
+1. **Choose a training video.** Pick footage that is separate from your
+   validation/test material. Sample frames and generate prediction previews:
 
-Increase epochs and image size only after reviewing labels, preferably on a
-CUDA-capable GPU. `best.pt` starts a new fine-tuning run; it does not resume an
-interrupted run's optimizer and epoch state.
+   ```powershell
+   python src/review_video.py --source "C:\path\to\training-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt
+   ```
 
-## Hard-negative review
+   The clean frames and prediction previews are saved under
+   `runs/review/<video-name>_review`. Upload the clean `frames` folder to CVAT.
+   Use the prediction previews and `review_queue.csv` to prioritize likely
+   false positives; review each selected frame rather than trusting predictions
+   as labels.
 
-Sample a new, held-out video into clean frames for CVAT plus a separate preview
-and CSV of model detections:
+2. **Annotate the frames in CVAT.** Draw boxes for every visible target
+   character. A frame with only side characters should have no target boxes; a
+   frame with a target and side characters should box the target and leave the
+   side characters unboxed. Check empty frames carefully so a missed target is
+   not accidentally marked as background.
 
-```powershell
-python src/review_video.py --source "C:\path\to\held-out-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt
-```
+3. **Preview and import the CVAT annotations.** Export the task as a CVAT for
+   images 1.1 annotation ZIP. Pair it with the matching clean frames folder.
+   First preview the matches and counts:
 
-The default samples every 0.5 seconds and saves files under
-`runs/review/<video-name>_review`. Import the clean `frames` folder into CVAT;
-use the `predictions` images and `review_queue.csv` to spot likely false
-detections. Annotate every visible target character, leave side characters
-unlabelled, and use an empty label only when none of the three targets appears.
-Keep all frames from a video together in one split; do not train on a video you
-will use to measure final performance.
+   ```powershell
+   python src/import_cvat_subset.py "C:\path\to\annotations.zip" "runs\review\my-video_review\frames" --dataset data\invincible_908 --split train --subdir hardneg_my_video
+   ```
+
+   If the preview is correct, run the same command again with `--apply` added.
+   Leave out `--skip-empty` when the empty CVAT annotations are intentional
+   hard negatives: the importer writes empty YOLO label files for those frames.
+   Use `--skip-empty` only to omit empty records that may be incomplete or
+   unreviewed. Keep the imported frames under the training split; do not add
+   training-video frames to `val` or `test`.
+
+4. **Review the resulting training data.** Confirm the imported images and
+   labels are in `data/invincible_908/train/images/hardneg_my_video` and
+   `data/invincible_908/train/labels/hardneg_my_video`. Visually inspect the
+   boxes and confirm truly negative frames have empty labels. Keep the existing
+   positive examples in the training split so the model continues learning the
+   target characters as well as the side-character negatives.
+
+5. **Fine-tune from the preferred checkpoint.** Use the dataset configuration
+   that includes the original training images and the imported hard negatives.
+   With the project's default `data/invincible_908/data.yaml`, the imported
+   training subfolder is included in the training images. Start a new run with
+   an explicit checkpoint and unique run name:
+
+   ```powershell
+   python main.py --data data\invincible_908\data.yaml --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_hardnegatives_v2
+   ```
+
+   The default remains 10 epochs at 416 px. Choose a different unused name for
+   each experiment. This fine-tunes weights; it does not resume the earlier
+   run's optimizer state.
+
+6. **Evaluate before choosing the new model.** Compare it with `corrected_v1`
+   using the same untouched test split and image size, then inspect predictions
+   on a separate video that was not used to select training frames. Check false
+   positives and missed detections for each character, especially Omni-Man,
+   before deciding whether to keep the new checkpoint as your preferred model.
+   A lower confidence threshold can change the number of detections, so compare
+   models at the same threshold too.
 
 ## Predict
 
+The prediction script defaults to the preferred local checkpoint and the held-
+out test images. You can pass an image, folder, or video:
+
 ```powershell
 python src/predict.py
-python src/predict.py --source path\to\image-or-folder
+python src/predict.py --source "C:\path\to\your-video.mp4"
 ```
 
-The default prediction source is the held-out test images. Results are saved by
-Ultralytics under `runs/detect/predict*`. Use `--weights` to select a different
-checkpoint and `--conf` to adjust the confidence threshold.
+The default confidence threshold is 0.50. To select a checkpoint or threshold
+explicitly:
+
+```powershell
+python src/predict.py --source "C:\path\to\your-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --conf 0.50
+```
+
+Ultralytics saves prediction results under a new folder in `runs/detect`. A
+higher confidence threshold may reduce false detections, but can also suppress
+valid detections.
+
+## License
+
+The project source code is licensed under the GNU Affero General Public License v3.0
+(AGPL-3.0); see `LICENSE`. This license applies to this project's source code.
+It does not grant rights to third-party show footage, datasets, pretrained weights,
+or other assets that are not included here. Ultralytics and other dependencies
+have their own license terms.
+## Git and media
+
+Dataset images, source video, CVAT archives, model weights, and generated runs
+are kept out of Git. This keeps the repository focused on source code and
+project documentation. Only share media or model artifacts when you have the
+rights and permissions to do so.

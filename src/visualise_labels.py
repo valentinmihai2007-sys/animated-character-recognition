@@ -1,8 +1,8 @@
 from pathlib import Path
 import cv2
 
-IMAGE_DIR = Path("data/invincible/train/images")
-LABEL_DIR = Path("data/invincible/train/labels")
+IMAGE_DIR = Path("data/invincible_908/train/images")
+LABEL_DIR = Path("data/invincible_908/train/labels")
 
 NAMES = {
     0: "Invincible",
@@ -63,3 +63,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -4,7 +4,7 @@ import shutil
 from ultralytics import YOLO
 
 
-ROOT = Path("data/invincible")
+ROOT = Path("data/invincible_908")
 OVERFIT = ROOT / "overfit"
 
 IMAGES = ["003.png", "012.png", "016.png"]
@@ -31,7 +31,7 @@ def main():
     yaml_path = OVERFIT / "data.yaml"
 
     yaml_path.write_text(
-        """path: data/invincible/overfit
+        """path: data/invincible_908/overfit
 
 train: images
 val: images
@@ -68,3 +68,5 @@ names:
 
 if __name__ == "__main__":
     main()
+
+

@@ -2,9 +2,9 @@ from pathlib import Path
 import shutil
 
 
-SOURCE_IMAGES = Path("data/invincible/images")
-SOURCE_LABELS = Path("data/invincible/labels")
-OUTPUT_DIR = Path("data/invincible")
+SOURCE_IMAGES = Path("data/invincible_908/source/images")
+SOURCE_LABELS = Path("data/invincible_908/source/labels")
+OUTPUT_DIR = Path("data/invincible_908")
 
 
 TRAIN = [
