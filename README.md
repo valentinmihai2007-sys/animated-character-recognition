@@ -1,7 +1,7 @@
-# Invincible character detection
+# Animation character detection
 
 A Python object detection project built with Ultralytics YOLO. It detects three
-characters from *Invincible*: Invincible, Atom Eve, and Omni-Man.
+characters from the series *Invincible*: Invincible, Atom Eve, and Omni-Man.
 
 | Class ID | Character |
 | --- | --- |
