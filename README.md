@@ -215,12 +215,3 @@ It does not grant rights to third-party show footage, datasets, or pretrained
 weights.
 or other assets that are not included here. Ultralytics and other dependencies
 have their own license terms.
-
-## Git and media
-
-Dataset images, source video, CVAT archives, and generated training runs are
-kept out of Git. The preferred fine-tuned checkpoint is the only model weight
-included. The AGPL-3.0 license covers the project source code; it does not by
-itself grant rights to third-party footage, datasets, or other assets. The
-checkpoint is included as a project artifact, and any rights applying to its
-training material remain separate.
