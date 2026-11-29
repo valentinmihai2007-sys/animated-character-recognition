@@ -26,15 +26,17 @@ characters from *Invincible*: Invincible, Atom Eve, and Omni-Man.
   general splitter for the current dataset. `src/overfit_test.py` and
   `src/yolo_test.py` are optional experiments outside the normal workflow.
 - `data/invincible_908/data.yaml` defines the dataset layout. The images,
-  labels, model weights, and training outputs are local and excluded from Git.
+  labels and training outputs are local and excluded from Git. The preferred
+  checkpoint is tracked under `models/`.
 
 ## Recommended model and current status
 
-The preferred model is the locally saved checkpoint at
-`runs/detect/invincible_908_corrected_v1/weights/best.pt`. It gave the best
-practical results in the project’s video experiments. Model weights, datasets,
-and generated runs are excluded from Git, so this checkpoint is not included in
-a fresh clone. Keep a local copy of the checkpoint if you want to use it.
+The preferred model checkpoint is included at
+`models/invincible_908_corrected_v1_best.pt`. It gave the best practical results
+in the project's video experiments. The dataset, source footage, and generated
+training runs remain excluded from Git. A fresh clone can run inference with
+the included checkpoint after you provide an image or video. The local dataset
+is needed for evaluation and training.
 
 The project is a learning prototype, not a production detector. It can still
 misidentify side characters that look similar to the target characters. Raising
@@ -78,10 +80,11 @@ images and labels are excluded from Git. The repository includes only the small
 `data/invincible_908/data.yaml` configuration; supply the dataset locally before
 training or evaluation.
 
-Model weights (`*.pt`) and generated training runs are also excluded. For a
-fresh training run, place the pretrained `yolo11n.pt` file in the project root.
-To fine-tune from the preferred model, you need the local
-`invincible_908_corrected_v1/weights/best.pt` checkpoint.
+The preferred fine-tuned checkpoint is included at
+`models/invincible_908_corrected_v1_best.pt`. Other model weights and generated
+training runs are excluded. For a fresh training run from the pretrained base,
+place `yolo11n.pt` in the project root. To fine-tune from the preferred model,
+use the included checkpoint path shown below.
 
 ## Train
 
@@ -97,7 +100,7 @@ from a previous training run. To fine-tune from the preferred checkpoint, give
 its path and a new run name explicitly:
 
 ```powershell
-python main.py --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_finetune_v1
+python main.py --weights models\invincible_908_corrected_v1_best.pt --name invincible_908_finetune_v1
 ```
 
 `best.pt` starts a new fine-tuning run; it does not resume an interrupted run's
@@ -123,7 +126,7 @@ video that you plan to use for final evaluation.
    validation/test material. Sample frames and generate prediction previews:
 
    ```powershell
-   python src/review_video.py --source "C:\path\to\training-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt
+   python src/review_video.py --source "C:\path\to\training-video.mp4" --weights models\invincible_908_corrected_v1_best.pt
    ```
 
    The clean frames and prediction previews are saved under
@@ -167,7 +170,7 @@ video that you plan to use for final evaluation.
    an explicit checkpoint and unique run name:
 
    ```powershell
-   python main.py --data data\invincible_908\data.yaml --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --name invincible_908_hardnegatives_v2
+   python main.py --data data\invincible_908\data.yaml --weights models\invincible_908_corrected_v1_best.pt --name invincible_908_hardnegatives_v2
    ```
 
    The default remains 10 epochs at 416 px. Choose a different unused name for
@@ -184,7 +187,7 @@ video that you plan to use for final evaluation.
 
 ## Predict
 
-The prediction script defaults to the preferred local checkpoint and the held-
+The prediction script defaults to the included preferred checkpoint and the held-
 out test images. You can pass an image, folder, or video:
 
 ```powershell
@@ -196,7 +199,7 @@ The default confidence threshold is 0.50. To select a checkpoint or threshold
 explicitly:
 
 ```powershell
-python src/predict.py --source "C:\path\to\your-video.mp4" --weights runs\detect\invincible_908_corrected_v1\weights\best.pt --conf 0.50
+python src/predict.py --source "C:\path\to\your-video.mp4" --weights models\invincible_908_corrected_v1_best.pt --conf 0.50
 ```
 
 Ultralytics saves prediction results under a new folder in `runs/detect`. A
@@ -205,14 +208,19 @@ valid detections.
 
 ## License
 
-The project source code is licensed under the GNU Affero General Public License v3.0
+The project source code is licensed under the GNU Affero General Public License
+v3.0
 (AGPL-3.0); see `LICENSE`. This license applies to this project's source code.
-It does not grant rights to third-party show footage, datasets, pretrained weights,
+It does not grant rights to third-party show footage, datasets, or pretrained
+weights.
 or other assets that are not included here. Ultralytics and other dependencies
 have their own license terms.
+
 ## Git and media
 
-Dataset images, source video, CVAT archives, model weights, and generated runs
-are kept out of Git. This keeps the repository focused on source code and
-project documentation. Only share media or model artifacts when you have the
-rights and permissions to do so.
+Dataset images, source video, CVAT archives, and generated training runs are
+kept out of Git. The preferred fine-tuned checkpoint is the only model weight
+included. The AGPL-3.0 license covers the project source code; it does not by
+itself grant rights to third-party footage, datasets, or other assets. The
+checkpoint is included as a project artifact, and any rights applying to its
+training material remain separate.

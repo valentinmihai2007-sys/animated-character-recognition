@@ -8,6 +8,7 @@ __pycache__/
 # Training outputs and model weights
 /runs/
 *.pt
+!/models/invincible_908_corrected_v1_best.pt
 *.onnx
 *.engine
 *.torchscript

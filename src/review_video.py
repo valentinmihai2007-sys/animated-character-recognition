@@ -9,14 +9,7 @@ import cv2
 from ultralytics import YOLO
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_WEIGHTS = (
-    PROJECT_ROOT
-    / "runs"
-    / "detect"
-    / "invincible_908_corrected_v1"
-    / "weights"
-    / "best.pt"
-)
+DEFAULT_WEIGHTS = PROJECT_ROOT / "models" / "invincible_908_corrected_v1_best.pt"
 
 
 def parse_args() -> argparse.Namespace:
